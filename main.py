@@ -8,10 +8,6 @@ import numpy as np
 from scipy.signal import welch
 from obspy import UTCDateTime as UTC
 from obspy.clients.fdsn import Client
-from dotenv import load_dotenv
-
-# Load local .env file if it exists (for local testing)
-load_dotenv()
 
 # --- Logging Setup ---
 logger = logging.getLogger(__name__)
@@ -29,15 +25,16 @@ logger.addHandler(logger_file_handler)
 def KEMF_LED_Alert():
     """Processes seismic data and sends an email if the quality metric is outside of acceptable range."""
     try:
-        # 1. Fetch Data
-        client = Client("IRIS")
+        # 1a. Fetch seismic Data
+        client = Client("EARTHSCOPE")
         starttime = UTC.now() - 3600
         
         # Note: If this fails due to network, it will be caught by the 'except' block
         st = client.get_waveforms(network='NV', station='KEMF', location='', channel='MHZ', starttime=starttime, endtime=starttime+3600)
         tr = st.merge().detrend()[0]
-
-        # 2. Process Data
+      
+        
+        # 2a. Process Seismic Data
         NFFT = 256 
         freq, psd = welch(tr.data, fs=round(tr.stats['sampling_rate']), nfft=NFFT)
 
